@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Welcome — PHVirtualAssistants</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="importmap">
+    {
+      "imports": {
+        "core/handlebar": "/static/core/handlebar.js",
+        "core": "/static/core/core.js"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="/static/styles/index.css">
+</head>
+
+<body>
+  <div id="app"></div>
+  <script type="module" defer>
+    import {component} from "core/handlebar";
+    import {mount} from "core";
+
+    const Page = await component("/static/routes/onboarding/page.html");
+    mount(Page, "#app");
+  </script>
+</body>
+
+</html>

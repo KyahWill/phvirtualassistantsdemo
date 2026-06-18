@@ -1,0 +1,341 @@
+<script>
+  import { signal } from "core";
+
+  export default function () {
+    const [tab, setTab] = signal('resume')
+    const [sidebarOpen, setSidebarOpen] = signal(true)
+    const [matchRequested, setMatchRequested] = signal(false)
+    const [showModal, setShowModal] = signal(false)
+
+    const requestMatch = () => {
+      setMatchRequested(true)
+      setShowModal(false)
+    }
+  }
+</script>
+
+<div id="bo-view-page">
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar {{#if !sidebarOpen()}}sidebar--collapsed{{/if}}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">PH<span>VA</span></div>
+        <button class="sidebar-toggle" on:click="{{() => setSidebarOpen(!sidebarOpen())}}">
+          {{#if sidebarOpen()}}←{{:else}}→{{/if}}
+        </button>
+      </div>
+      <span class="sidebar-role-badge">Business Owner</span>
+      <nav class="sidebar-nav">
+        <a href="/bo" class="sidebar-link sidebar-link--active">
+          <span class="sidebar-icon">📋</span>
+          <span class="sidebar-label">Browse Resumes</span>
+        </a>
+        <a href="/bo/view" class="sidebar-link">
+          <span class="sidebar-icon">👥</span>
+          <span class="sidebar-label">My Team</span>
+        </a>
+        <a href="/bo/matches" class="sidebar-link">
+          <span class="sidebar-icon">🤝</span>
+          <span class="sidebar-label">Match Requests</span>
+        </a>
+        <a href="/bo/messages" class="sidebar-link">
+          <span class="sidebar-icon">💬</span>
+          <span class="sidebar-label">Messages</span>
+        </a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link">
+          <span class="sidebar-icon">⚙️</span>
+          <span class="sidebar-label">Settings</span>
+        </a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">JD</div>
+          <div class="sidebar-user-info">
+            <strong>John D.</strong>
+            <span>Business Owner</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main">
+      <a href="/bo" class="back-link">← Back to Browse</a>
+
+      <!-- Profile hero -->
+      <div class="profile-hero">
+        <div class="profile-avatar">AL</div>
+        <div class="profile-info">
+          <div class="profile-name-row">
+            <h1>Ana L.</h1>
+            <span class="badge badge--success">Available</span>
+          </div>
+          <p class="profile-role">Admin & Operations Specialist</p>
+          <div class="profile-meta">
+            <span>📍 Philippines</span>
+            <span>🕐 UTC+8</span>
+            <span>💼 4 years experience</span>
+            <span>💵 From $8/hr</span>
+          </div>
+          <div class="profile-skills">
+            <span class="skill-tag">Calendar Mgmt</span>
+            <span class="skill-tag">Email Handling</span>
+            <span class="skill-tag">Google Workspace</span>
+            <span class="skill-tag">Notion</span>
+            <span class="skill-tag">Slack</span>
+          </div>
+        </div>
+        <div class="profile-actions">
+          {{#if matchRequested()}}
+            <span class="match-sent">✓ Match Requested</span>
+          {{:else}}
+            <button class="btn-primary" on:click="{{() => setShowModal(true)}}">Request Match</button>
+          {{/if}}
+          <button class="btn-ghost">Save Profile</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab {{#if tab() === 'resume'}}tab--active{{/if}}" on:click="{{() => setTab('resume')}}">Resume</button>
+        <button class="tab {{#if tab() === 'experience'}}tab--active{{/if}}" on:click="{{() => setTab('experience')}}">Experience</button>
+        <button class="tab {{#if tab() === 'portfolio'}}tab--active{{/if}}" on:click="{{() => setTab('portfolio')}}">Portfolio</button>
+      </div>
+
+      <!-- Tab: Resume -->
+      {{#if tab() === 'resume'}}
+        <div class="tab-content">
+          <div class="resume-grid">
+            <div class="resume-section">
+              <h2>About</h2>
+              <p>Experienced administrative professional with 4+ years supporting founders, executives, and fast-growing teams. Specialised in building systems that keep operations running smoothly — from inbox zero to calendar juggling to project tracking.</p>
+            </div>
+            <div class="resume-section">
+              <h2>Core Skills</h2>
+              <div class="skills-list">
+                <div class="skill-row"><span>Calendar & Scheduling</span><div class="skill-bar"><div class="skill-fill" style="width:95%"></div></div></div>
+                <div class="skill-row"><span>Email Management</span><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div></div>
+                <div class="skill-row"><span>Google Workspace</span><div class="skill-bar"><div class="skill-fill" style="width:88%"></div></div></div>
+                <div class="skill-row"><span>Project Coordination</span><div class="skill-bar"><div class="skill-fill" style="width:80%"></div></div></div>
+                <div class="skill-row"><span>Notion / ClickUp</span><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+              </div>
+            </div>
+            <div class="resume-section">
+              <h2>Tools</h2>
+              <div class="tool-chips">
+                <span>Gmail</span><span>Google Calendar</span><span>Notion</span><span>ClickUp</span><span>Slack</span><span>Zoom</span><span>Loom</span><span>Canva</span>
+              </div>
+            </div>
+            <div class="resume-section">
+              <h2>Availability</h2>
+              <div class="avail-grid">
+                <div class="avail-row"><span>Hours/week</span><strong>Up to 40 hrs</strong></div>
+                <div class="avail-row"><span>Start date</span><strong>Immediately</strong></div>
+                <div class="avail-row"><span>Timezone</span><strong>UTC+8 (flexible ±4h)</strong></div>
+                <div class="avail-row"><span>Contract</span><strong>Part-time or Full-time</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+
+      <!-- Tab: Experience -->
+      {{#if tab() === 'experience'}}
+        <div class="tab-content">
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-body">
+                <div class="timeline-header">
+                  <strong>Executive Assistant</strong>
+                  <span class="timeline-date">2022 – Present</span>
+                </div>
+                <p class="timeline-company">TechStartup Inc. (US-based, remote)</p>
+                <p>Managed CEO's calendar, inbox, and travel arrangements. Built an internal wiki in Notion. Reduced meeting overhead by 30% through improved scheduling systems.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-body">
+                <div class="timeline-header">
+                  <strong>Operations VA</strong>
+                  <span class="timeline-date">2020 – 2022</span>
+                </div>
+                <p class="timeline-company">E-commerce Agency (UK-based, remote)</p>
+                <p>Handled supplier communications, order tracking, and customer support escalations. Maintained SOPs and onboarding documentation for a 12-person team.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+
+      <!-- Tab: Portfolio -->
+      {{#if tab() === 'portfolio'}}
+        <div class="tab-content">
+          <div class="portfolio-grid">
+            <div class="portfolio-item">
+              <div class="portfolio-thumb">📁</div>
+              <h3>Notion HQ Build</h3>
+              <p>Built a complete company OS in Notion for a 15-person SaaS team.</p>
+            </div>
+            <div class="portfolio-item">
+              <div class="portfolio-thumb">📧</div>
+              <h3>Inbox Zero System</h3>
+              <p>Designed and documented an email triage system that saved 8 hrs/week.</p>
+            </div>
+            <div class="portfolio-item">
+              <div class="portfolio-thumb">📅</div>
+              <h3>Calendar Overhaul</h3>
+              <p>Restructured executive scheduling cadence, reducing conflicts by 60%.</p>
+            </div>
+          </div>
+        </div>
+      {{/if}}
+    </main>
+  </div>
+
+  <!-- Request Match Modal -->
+  {{#if showModal()}}
+    <div class="modal-backdrop" on:click="{{(e) => e.target === e.currentTarget && setShowModal(false)}}">
+      <div class="modal">
+        <div class="modal-header">
+          <h2>Request a Match</h2>
+          <button class="modal-close" on:click="{{() => setShowModal(false)}}">✕</button>
+        </div>
+        <div class="modal-body">
+          <p>You're about to send a match request to <strong>Ana L.</strong> She'll be notified and can accept or decline.</p>
+          <div class="field" style="margin-top:16px">
+            <label>Add a note (optional)</label>
+            <textarea rows="3" placeholder="Hi Ana, I'm looking for…"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-ghost" on:click="{{() => setShowModal(false)}}">Cancel</button>
+          <button class="btn-primary" on:click="{{requestMatch}}">Send Request</button>
+        </div>
+      </div>
+    </div>
+  {{/if}}
+</div>
+
+<style>
+  @scope (#bo-view-page) {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :scope { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #0f172a; }
+
+    .shell { display: flex; min-height: 100vh; }
+
+    /* Sidebar — same as bo/index */
+    .sidebar { width: 232px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 20px 12px; transition: width 0.2s; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .sidebar--collapsed { width: 64px; }
+    .sidebar--collapsed .sidebar-label, .sidebar--collapsed .sidebar-logo, .sidebar--collapsed .sidebar-role-badge, .sidebar--collapsed .sidebar-user-info { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 0 4px; }
+    .sidebar-logo { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .sidebar-logo span { color: #2563eb; }
+    .sidebar-toggle { width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8faff; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #64748b; }
+    .sidebar-role-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: #dbeafe; color: #2563eb; margin: 8px 4px 16px; white-space: nowrap; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: #64748b; font-size: 14px; font-weight: 500; transition: background 0.15s; white-space: nowrap; overflow: hidden; }
+    .sidebar-link:hover { background: #f1f5f9; color: #0f172a; }
+    .sidebar-link--active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+    .sidebar-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 4px; overflow: hidden; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-user-info strong { display: block; font-size: 13px; }
+    .sidebar-user-info span { font-size: 11px; color: #64748b; }
+
+    /* Main */
+    .main { flex: 1; padding: 32px; background: #f8faff; overflow-y: auto; }
+
+    .back-link { display: inline-block; font-size: 13px; color: #64748b; text-decoration: none; margin-bottom: 24px; }
+    .back-link:hover { color: #0f172a; }
+
+    /* Profile hero */
+    .profile-hero { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 28px; display: flex; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+    .profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #2563eb, #6366f1); color: #fff; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .profile-info { flex: 1; min-width: 220px; }
+    .profile-name-row { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+    .profile-name-row h1 { font-size: 22px; font-weight: 800; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+    .badge--success { background: #dcfce7; color: #16a34a; }
+    .profile-role { font-size: 14px; color: #64748b; margin-bottom: 12px; }
+    .profile-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #64748b; margin-bottom: 14px; }
+    .profile-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag { font-size: 11px; background: #f8faff; border: 1px solid #e2e8f0; color: #64748b; padding: 3px 10px; border-radius: 100px; }
+
+    .profile-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+    .match-sent { font-size: 13px; font-weight: 600; color: #16a34a; background: #dcfce7; padding: 8px 16px; border-radius: 9px; }
+    .btn-primary { padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost { padding: 10px 20px; background: #fff; color: #64748b; border: 1px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
+    .btn-ghost:hover { background: #f1f5f9; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 24px; }
+    .tab { padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; font-family: inherit; font-size: 14px; font-weight: 500; color: #64748b; cursor: pointer; transition: color 0.15s, border-color 0.15s; margin-bottom: -1px; }
+    .tab:hover { color: #0f172a; }
+    .tab--active { color: #2563eb; border-bottom-color: #2563eb; font-weight: 600; }
+
+    .tab-content { animation: fade-in 0.15s ease; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Resume tab */
+    .resume-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .resume-section { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 22px; }
+    .resume-section h2 { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: #0f172a; }
+    .resume-section p { font-size: 14px; color: #64748b; line-height: 1.65; }
+
+    .skills-list { display: flex; flex-direction: column; gap: 10px; }
+    .skill-row { display: flex; align-items: center; gap: 12px; font-size: 13px; color: #64748b; }
+    .skill-row span { width: 160px; flex-shrink: 0; }
+    .skill-bar { flex: 1; height: 6px; background: #f1f5f9; border-radius: 100px; overflow: hidden; }
+    .skill-fill { height: 100%; background: linear-gradient(90deg, #2563eb, #7c3aed); border-radius: 100px; }
+
+    .tool-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tool-chips span { font-size: 12px; background: #f8faff; border: 1px solid #e2e8f0; color: #475569; padding: 4px 12px; border-radius: 100px; }
+
+    .avail-grid { display: flex; flex-direction: column; gap: 10px; }
+    .avail-row { display: flex; justify-content: space-between; font-size: 13px; }
+    .avail-row span { color: #64748b; }
+    .avail-row strong { color: #0f172a; }
+
+    /* Experience tab */
+    .timeline { display: flex; flex-direction: column; gap: 0; padding-left: 16px; border-left: 2px solid #e2e8f0; }
+    .timeline-item { position: relative; padding: 0 0 28px 24px; }
+    .timeline-dot { position: absolute; left: -9px; top: 4px; width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 2px solid #fff; box-shadow: 0 0 0 2px #2563eb; }
+    .timeline-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+    .timeline-header strong { font-size: 15px; font-weight: 700; }
+    .timeline-date { font-size: 12px; color: #64748b; }
+    .timeline-company { font-size: 13px; color: #2563eb; font-weight: 500; margin-bottom: 8px; }
+    .timeline-item p { font-size: 14px; color: #64748b; line-height: 1.6; }
+
+    /* Portfolio tab */
+    .portfolio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .portfolio-item { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 24px; }
+    .portfolio-thumb { font-size: 32px; margin-bottom: 12px; }
+    .portfolio-item h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .portfolio-item p { font-size: 13px; color: #64748b; line-height: 1.6; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 1000; }
+    .modal { background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.18); width: 100%; max-width: 480px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 0; }
+    .modal-header h2 { font-size: 18px; font-weight: 700; }
+    .modal-close { width: 32px; height: 32px; border: none; background: #f1f5f9; border-radius: 8px; cursor: pointer; font-size: 14px; color: #64748b; }
+    .modal-body { padding: 20px 24px; font-size: 14px; color: #64748b; line-height: 1.6; }
+    .modal-body .field { display: flex; flex-direction: column; gap: 6px; }
+    .modal-body label { font-size: 13px; font-weight: 600; color: #0f172a; }
+    .modal-body textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; resize: vertical; outline: none; }
+    .modal-body textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.12); }
+    .modal-footer { padding: 0 24px 24px; display: flex; justify-content: flex-end; gap: 10px; }
+
+    @media (max-width: 900px) {
+      .resume-grid { grid-template-columns: 1fr; }
+      .portfolio-grid { grid-template-columns: 1fr 1fr; }
+    }
+  }
+</style>

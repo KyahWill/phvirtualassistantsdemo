@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Match Requests — PHVirtualAssistants</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script type="importmap">{"imports":{"core/handlebar":"https://cdn.jsdelivr.net/gh/icevelez/Core@master/core/parser/handlebar.js","core":"https://cdn.jsdelivr.net/gh/icevelez/Core@master/core/runtime.js"}}</script>
+  <link rel="stylesheet" href="/static/styles/index.css">
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" defer>
+    import { component } from "core/handlebar";
+    import { mount } from "core";
+    const Page = await component("/static/routes/bo/matches/page.html");
+    mount(Page, "#app");
+  </script>
+</body>
+</html>

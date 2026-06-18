@@ -1,0 +1,96 @@
+<script>
+  import { signal, on_destroy } from "core";
+
+  /**
+   * @param {Object}  props
+   * @param {boolean} props.show
+   * @param {string}  props.message
+   * @param {'success'|'error'|'warning'|'info'} props.variant
+   * @param {number}  props.duration   — ms before auto-dismiss (0 = manual only)
+   */
+  export default function ({ show = false, message = '', variant = 'info', duration = 3000 }) {
+    const [isShow, setShow] = signal(show)
+
+    let timer
+    if (duration > 0 && show) {
+      timer = setTimeout(() => setShow(false), duration)
+    }
+
+    on_destroy(() => clearTimeout(timer))
+  }
+</script>
+
+{{#if isShow()}}
+<div class="c-toast c-toast--{{variant}}" role="alert">
+  <span class="c-toast__icon">
+    {{#if variant === 'success'}}✓{{/if}}
+    {{#if variant === 'error'}}✕{{/if}}
+    {{#if variant === 'warning'}}!{{/if}}
+    {{#if variant === 'info'}}i{{/if}}
+  </span>
+  <p class="c-toast__message">{{message}}</p>
+  <button class="c-toast__close" on:click="{{() => setShow(false)}}" aria-label="Dismiss">✕</button>
+</div>
+{{/if}}
+
+<style>
+  @scope (.c-toast) {
+    :scope {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      font-size: 14px;
+      font-weight: 500;
+      max-width: 380px;
+      z-index: 2000;
+      animation: c-toast-in 0.2s ease;
+    }
+
+    @keyframes c-toast-in {
+      from { transform: translateY(16px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    :scope.c-toast--success { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+    :scope.c-toast--error   { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    :scope.c-toast--warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    :scope.c-toast--info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+
+    .c-toast__icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    :scope.c-toast--success .c-toast__icon { background: #dcfce7; }
+    :scope.c-toast--error   .c-toast__icon { background: #fee2e2; }
+    :scope.c-toast--warning .c-toast__icon { background: #fef3c7; }
+    :scope.c-toast--info    .c-toast__icon { background: #dbeafe; }
+
+    .c-toast__message { flex: 1; line-height: 1.4; }
+
+    .c-toast__close {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      opacity: 0.6;
+      padding: 2px;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .c-toast__close:hover { opacity: 1; }
+  }
+</style>

@@ -1,0 +1,318 @@
+<script>
+  import {signal} from "core";
+  import {component} from "core/handlebar";
+
+  const Button = await component("/static/components/button.html");
+  const Card = await component("/static/components/display/Card.html");
+
+  export default function () {
+
+    const [role, setRole] = signal('')
+    const [step, setStep] = signal(1)
+    const [firstName, setFirstName] = signal('')
+    const [lastName, setLastName] = signal('')
+    const [company, setCompany] = signal('')
+    const [loading, setLoading] = signal(false)
+    const [error, setError] = signal('')
+
+    const selectRole = (r) => {
+      setRole(r)
+      setStep(2)
+    }
+
+    const handleSubmit = async (e) => {
+      e.preventDefault()
+      setError('')
+      setLoading(true)
+      try {
+        const res = await fetch('/api/onboarding', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            role: role(),
+            first_name: firstName(),
+            last_name: lastName(),
+            company: company(),
+          }),
+        })
+        if (!res.ok) {
+          const data = await res.json()
+          setError(data.detail || 'Could not save your details.')
+        } else {
+          window.location.href = role() === 'bo' ? '/bo' : '/va'
+        }
+      } catch {
+        setError('Something went wrong. Please try again.')
+      } finally {
+        setLoading(false)
+      }
+    }
+  }
+</script>
+
+<div id="onboarding-page">
+  <div class="ob-bg">
+    <div class="ob-shell">
+
+      <a href="/" class="ob-logo">PH<span>VA</span></a>
+
+      <!--handleSubmit Step 1 — Role picker -->
+      {{#if step() === 1}}
+      <div class="ob-header">
+        <h1>How will you use PHVA?</h1>
+        <p>Pick your role to get started. You can always switch later.</p>
+      </div>
+      <div class="role-cards">
+        <Card hoverable="true" :onClick="() => selectRole('bo')">
+          <div class="role-card-inner role-card--bo">
+            <div class="role-icon">🏢</div>
+            <h2>I'm a Business Owner</h2>
+            <p>I want to browse VA profiles, review resumes, and hire the right match for my team.</p>
+            <span class="role-cta">Get started →</span>
+          </div>
+        </Card>
+        <Card hoverable="true" :onClick="() => selectRole('va')">
+          <div class="role-card-inner role-card--va">
+            <div class="role-icon">🧑‍💻</div>
+            <h2>I'm a Virtual Assistant</h2>
+            <p>I want to build my profile, upload my resume, and get matched with great clients.</p>
+            <span class="role-cta">Get started →</span>
+          </div>
+        </Card>
+      </div>
+      {{/if}}
+
+      <!-- Step 2 — Details form -->
+      {{#if step() === 2}}
+      <div class="ob-header">
+        <button class="ob-back" on:click="() => setStep(1)">← Back</button>
+        <h1>{{#if role() === 'bo'}}Tell us about your business{{:else}}Tell us about yourself{{/if}}</h1>
+        <p>Just a few details to personalise your experience.</p>
+      </div>
+
+      {{#if error()}}
+      <div class="ob-error">{{error()}}</div>
+      {{/if}}
+
+      <form class="ob-form" on:submit=handleSubmit>
+        <div class="form-row">
+          <div class="field">
+            <label for="first-name">First name</label>
+            <input id="first-name" type="text" placeholder="Jane" required
+              on:input="(e) => setFirstName(e.target.value)" />
+          </div>
+          <div class="field">
+            <label for="last-name">Last name</label>
+            <input id="last-name" type="text" placeholder="Smith" required
+              on:input="(e) => setLastName(e.target.value)" />
+          </div>
+        </div>
+
+        {{#if role() === 'bo'}}
+        <div class="field">
+          <label for="company">Company name</label>
+          <input id="company" type="text" placeholder="Acme Inc." on:input="(e) => setCompany(e.target.value)" />
+        </div>
+        {{/if}}
+
+        <Button type="submit" :variant="role() === 'va' ? 'secondary' : 'primary'" full="true" :disabled="loading()">
+          {{#if loading()}} <p>Saving…
+          </p> {{:else}} <p>Continue </p>
+          {{/if}}
+        </Button>
+      </form>
+      {{/if}}
+
+    </div>
+  </div>
+</div>
+
+<style>
+  @scope (#onboarding-page) {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :scope {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+
+    .ob-bg {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 60%, #eff6ff 100%);
+      padding: 32px 24px;
+    }
+
+    .ob-shell {
+      width: 100%;
+      max-width: 700px;
+    }
+
+    .ob-logo {
+      display: inline-block;
+      font-size: 22px;
+      font-weight: 800;
+      text-decoration: none;
+      color: #0f172a;
+      margin-bottom: 40px;
+    }
+
+    .ob-logo span {
+      color: #2563eb;
+    }
+
+    .ob-header {
+      margin-bottom: 32px;
+    }
+
+    .ob-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+
+    .ob-header p {
+      font-size: 15px;
+      color: #64748b;
+    }
+
+    .ob-back {
+      background: none;
+      border: none;
+      font-size: 13px;
+      color: #64748b;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 16px;
+      font-family: inherit;
+    }
+
+    .ob-back:hover {
+      color: #0f172a;
+    }
+
+    /* Role cards */
+    .role-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Layout for content placed inside the <Card> slot */
+    .role-card-inner {
+      height: 100%;
+      text-align: left;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .role-icon {
+      font-size: 36px;
+    }
+
+    .role-card-inner h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .role-card-inner p {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .role-cta {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .role-card--bo .role-cta {
+      color: #2563eb;
+    }
+
+    .role-card--va .role-cta {
+      color: #7c3aed;
+    }
+
+    /* Details form */
+    .ob-error {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 13px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      margin-bottom: 20px;
+    }
+
+    .ob-form {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: #fff;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #0f172a;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    @media (max-width: 600px) {
+      .role-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+</style>

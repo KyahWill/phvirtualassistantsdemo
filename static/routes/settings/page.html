@@ -1,0 +1,250 @@
+<script>
+  import { signal } from "core";
+
+  export default function () {
+    const [tab, setTab] = signal('account')
+    const [saved, setSaved] = signal(false)
+    const [loading, setLoading] = signal(false)
+    const [showDelete, setShowDelete] = signal(false)
+
+    const save = async () => {
+      setLoading(true)
+      setSaved(false)
+      await new Promise(r => setTimeout(r, 700))
+      setLoading(false)
+      setSaved(true)
+    }
+  }
+</script>
+
+<div id="settings-page">
+  <div class="shell">
+
+    <!-- Minimal nav (role-agnostic) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a href="/" class="sidebar-logo">PH<span>VA</span></a>
+      </div>
+      <div class="sidebar-back-links">
+        <a href="/bo" class="sidebar-link"><span class="sidebar-icon">📋</span><span>BO Dashboard</span></a>
+        <a href="/va" class="sidebar-link"><span class="sidebar-icon">🏠</span><span>VA Dashboard</span></a>
+      </div>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link sidebar-link--active"><span class="sidebar-icon">⚙️</span><span>Settings</span></a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">JD</div>
+          <div class="sidebar-user-info"><strong>John D.</strong><span>Account</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div><h1>Settings</h1><p>Manage your account, notifications, and privacy.</p></div>
+        <div class="header-actions">
+          {{#if saved()}}<span class="save-confirm">✓ Saved</span>{{/if}}
+          <button class="btn-primary" on:click="{{save}}" {{#if loading()}}disabled{{/if}}>
+            {{#if loading()}}Saving…{{:else}}Save Changes{{/if}}
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-layout">
+        <!-- Nav -->
+        <nav class="settings-nav">
+          <button class="settings-nav-item {{#if tab() === 'account'}}settings-nav-item--active{{/if}}"      on:click="{{() => setTab('account')}}">👤 Account</button>
+          <button class="settings-nav-item {{#if tab() === 'password'}}settings-nav-item--active{{/if}}"     on:click="{{() => setTab('password')}}">🔒 Password</button>
+          <button class="settings-nav-item {{#if tab() === 'notifications'}}settings-nav-item--active{{/if}}" on:click="{{() => setTab('notifications')}}">🔔 Notifications</button>
+          <button class="settings-nav-item {{#if tab() === 'danger'}}settings-nav-item--active{{/if}}"       on:click="{{() => setTab('danger')}}">⚠️ Danger Zone</button>
+        </nav>
+
+        <!-- Content -->
+        <div class="settings-content">
+
+          {{#if tab() === 'account'}}
+            <div class="settings-section">
+              <h2>Account Information</h2>
+              <p class="section-desc">Update your personal details.</p>
+              <div class="avatar-row">
+                <div class="avatar">JD</div>
+                <button class="btn-ghost-sm">Change Photo</button>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>First name</label><input type="text" value="John" /></div>
+                <div class="field"><label>Last name</label><input type="text" value="D." /></div>
+              </div>
+              <div class="field"><label>Email address</label><input type="email" value="john@company.com" /></div>
+              <div class="field"><label>Company name</label><input type="text" value="Acme Inc." /></div>
+              <div class="field">
+                <label>Timezone</label>
+                <select><option selected>UTC-5 (Eastern Standard Time)</option><option>UTC+8</option><option>UTC+0</option></select>
+              </div>
+            </div>
+          {{/if}}
+
+          {{#if tab() === 'password'}}
+            <div class="settings-section">
+              <h2>Change Password</h2>
+              <p class="section-desc">Use a strong password of at least 8 characters.</p>
+              <div class="field"><label>Current password</label><input type="password" placeholder="••••••••" /></div>
+              <div class="field"><label>New password</label><input type="password" placeholder="At least 8 characters" /></div>
+              <div class="field"><label>Confirm new password</label><input type="password" placeholder="Repeat new password" /></div>
+            </div>
+          {{/if}}
+
+          {{#if tab() === 'notifications'}}
+            <div class="settings-section">
+              <h2>Notification Preferences</h2>
+              <p class="section-desc">Choose what you'd like to be notified about.</p>
+              <div class="notif-list">
+                <div class="notif-row">
+                  <div><strong>New match requests</strong><p>Get notified when a VA accepts or declines your match.</p></div>
+                  <label class="toggle"><input type="checkbox" checked /><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
+                </div>
+                <div class="notif-row">
+                  <div><strong>New messages</strong><p>Get notified when you receive a new chat message.</p></div>
+                  <label class="toggle"><input type="checkbox" checked /><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
+                </div>
+                <div class="notif-row">
+                  <div><strong>Profile views</strong><p>Get notified when a business owner views your profile.</p></div>
+                  <label class="toggle"><input type="checkbox" /><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
+                </div>
+                <div class="notif-row">
+                  <div><strong>Weekly digest</strong><p>A weekly summary of your activity and new matches.</p></div>
+                  <label class="toggle"><input type="checkbox" checked /><span class="toggle-track"><span class="toggle-thumb"></span></span></label>
+                </div>
+              </div>
+            </div>
+          {{/if}}
+
+          {{#if tab() === 'danger'}}
+            <div class="settings-section">
+              <h2>Danger Zone</h2>
+              <p class="section-desc">These actions are permanent and cannot be undone.</p>
+              <div class="danger-card">
+                <div>
+                  <strong>Delete account</strong>
+                  <p>Permanently delete your account, profile, and all match history.</p>
+                </div>
+                <button class="btn-danger" on:click="{{() => setShowDelete(true)}}">Delete Account</button>
+              </div>
+              <div class="danger-card">
+                <div>
+                  <strong>Log out of all devices</strong>
+                  <p>End all active sessions across every device.</p>
+                </div>
+                <button class="btn-danger-outline">Log Out Everywhere</button>
+              </div>
+            </div>
+
+            {{#if showDelete()}}
+              <div class="modal-backdrop" on:click="{{(e) => e.target === e.currentTarget && setShowDelete(false)}}">
+                <div class="modal">
+                  <h2>Delete your account?</h2>
+                  <p>This will permanently remove your profile, match history, and all messages. This cannot be undone.</p>
+                  <div class="modal-actions">
+                    <button class="btn-ghost" on:click="{{() => setShowDelete(false)}}">Cancel</button>
+                    <button class="btn-danger">Yes, delete my account</button>
+                  </div>
+                </div>
+              </div>
+            {{/if}}
+          {{/if}}
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  @scope (#settings-page) {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :scope { font-family: 'Segoe UI', system-ui, sans-serif; color: #0f172a; }
+    .shell { display: flex; min-height: 100vh; }
+
+    .sidebar { width: 232px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 20px 12px; position: sticky; top: 0; height: 100vh; }
+    .sidebar-header { padding: 0 4px; margin-bottom: 20px; }
+    .sidebar-logo { font-size: 20px; font-weight: 800; text-decoration: none; color: #0f172a; }
+    .sidebar-logo span { color: #2563eb; }
+    .sidebar-back-links { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: #64748b; font-size: 14px; font-weight: 500; transition: background 0.15s; }
+    .sidebar-link:hover { background: #f1f5f9; color: #0f172a; }
+    .sidebar-link--active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+    .sidebar-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 4px; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-user-info strong { display: block; font-size: 13px; }
+    .sidebar-user-info span { font-size: 11px; color: #64748b; }
+
+    .main { flex: 1; padding: 32px; background: #f8faff; overflow-y: auto; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: #64748b; }
+    .header-actions { display: flex; align-items: center; gap: 12px; }
+    .save-confirm { font-size: 13px; font-weight: 600; color: #16a34a; }
+    .btn-primary { display: inline-block; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: start; }
+
+    .settings-nav { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 16px; }
+    .settings-nav-item { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 9px; border: none; background: none; font-family: inherit; font-size: 13px; font-weight: 500; color: #64748b; cursor: pointer; text-align: left; }
+    .settings-nav-item:hover { background: #f1f5f9; color: #0f172a; }
+    .settings-nav-item--active { background: #eff6ff; color: #2563eb; font-weight: 600; }
+
+    .settings-content { min-width: 0; }
+    .settings-section { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 28px; }
+    .settings-section h2 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .section-desc { font-size: 13px; color: #64748b; margin-bottom: 24px; }
+
+    .avatar-row { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .btn-ghost-sm { padding: 7px 14px; background: #fff; color: #0f172a; border: 1.5px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer; }
+    .btn-ghost-sm:hover { background: #f1f5f9; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 0; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+    label { font-size: 13px; font-weight: 600; color: #0f172a; }
+    input[type="text"],input[type="email"],input[type="password"],select { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; color: #0f172a; background: #fff; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    input:focus,select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+    .notif-list { display: flex; flex-direction: column; gap: 0; }
+    .notif-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid #f1f5f9; }
+    .notif-row:last-child { border-bottom: none; }
+    .notif-row strong { display: block; font-size: 14px; margin-bottom: 2px; }
+    .notif-row p { font-size: 13px; color: #64748b; }
+    .toggle { position: relative; display: inline-block; cursor: pointer; flex-shrink: 0; }
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .toggle-track { display: block; width: 44px; height: 24px; background: #e2e8f0; border-radius: 100px; transition: background 0.2s; position: relative; }
+    .toggle input:checked + .toggle-track { background: #2563eb; }
+    .toggle-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15); }
+    .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(20px); }
+
+    .danger-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+    .danger-card strong { display: block; font-size: 14px; font-weight: 700; color: #b91c1c; margin-bottom: 2px; }
+    .danger-card p { font-size: 13px; color: #dc2626; }
+    .btn-danger { padding: 8px 16px; background: #ef4444; color: #fff; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-danger-outline { padding: 8px 16px; background: #fff; color: #dc2626; border: 1px solid #fecaca; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+    .btn-danger-outline:hover { background: #fef2f2; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.45); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 1000; }
+    .modal { background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.18); padding: 32px; max-width: 440px; width: 100%; }
+    .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+    .modal p { font-size: 14px; color: #64748b; line-height: 1.6; margin-bottom: 24px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .btn-ghost { padding: 9px 18px; background: #fff; color: #64748b; border: 1px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; cursor: pointer; }
+    .btn-ghost:hover { background: #f1f5f9; }
+
+    @media (max-width: 900px) {
+      .settings-layout { grid-template-columns: 1fr; }
+      .settings-nav { flex-direction: row; flex-wrap: wrap; position: static; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  }
+</style>

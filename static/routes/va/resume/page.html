@@ -1,0 +1,940 @@
+<script>
+
+  import { signal } from "core";
+  export default function () {
+    const [sidebarOpen, setSidebarOpen] = signal(true)
+    const [activeSection, setActiveSection] = signal('basics')
+    const [saved, setSaved] = signal(false)
+    const [loading, setLoading] = signal(false)
+
+    const sections = [
+      {key: 'basics', label: 'Basic Info', icon: '👤'},
+      {key: 'skills', label: 'Skills', icon: '🧰'},
+      {key: 'experience', label: 'Experience', icon: '💼'},
+      {key: 'portfolio', label: 'Portfolio', icon: '📁'},
+      {key: 'rates', label: 'Rates & Hours', icon: '💵'},
+    ]
+
+    const handleSave = async () => {
+      setLoading(true)
+      setSaved(false)
+      await new Promise(r => setTimeout(r, 800))
+      setLoading(false)
+      setSaved(true)
+    }
+  }
+</script>
+
+<div id="va-resume-page">
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar {{#if !sidebarOpen()}}sidebar--collapsed{{/if}}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">PH<span>VA</span></div>
+        <button class="sidebar-toggle" on:click="{{() => setSidebarOpen(!sidebarOpen())}}">
+          {{#if sidebarOpen()}}←{{:else}}→{{/if}}
+        </button>
+      </div>
+      <span class="sidebar-role-badge">Virtual Assistant</span>
+      <nav class="sidebar-nav">
+        <a href="/va" class="sidebar-link">
+          <span class="sidebar-icon">🏠</span>
+          <span class="sidebar-label">Dashboard</span>
+        </a>
+        <a href="/va/resume" class="sidebar-link sidebar-link--active">
+          <span class="sidebar-icon">📄</span>
+          <span class="sidebar-label">My Resume</span>
+        </a>
+        <a href="/va/matches" class="sidebar-link">
+          <span class="sidebar-icon">🤝</span>
+          <span class="sidebar-label">My Matches</span>
+        </a>
+        <a href="/va/messages" class="sidebar-link">
+          <span class="sidebar-icon">💬</span>
+          <span class="sidebar-label">Messages</span>
+        </a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link">
+          <span class="sidebar-icon">⚙️</span>
+          <span class="sidebar-label">Settings</span>
+        </a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AL</div>
+          <div class="sidebar-user-info">
+            <strong>Ana L.</strong>
+            <span>Virtual Assistant</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <h1>My Resume</h1>
+          <p>Keep your profile updated to attract the best match requests.</p>
+        </div>
+        <div class="header-actions">
+          {{#if saved()}}
+          <span class="save-confirm">✓ Saved</span>
+          {{/if}}
+          <button class="btn-primary" on:click="{{handleSave}}" {{#if loading()}}disabled{{/if}}>
+            {{#if loading()}}Saving…{{:else}}Save Changes{{/if}}
+          </button>
+        </div>
+      </div>
+
+      <div class="resume-layout">
+
+        <!-- Section nav -->
+        <aside class="resume-nav">
+          {{#each sections as section}}
+          <button class="resume-nav-item {{#if activeSection() === section().key}}resume-nav-item--active{{/if}}"
+            on:click="{{() => setActiveSection(section().key)}}">
+            <span>{{section().icon}}</span>
+            <span>{{section().label}}</span>
+          </button>
+          {{/each}}
+        </aside>
+
+        <!-- Form area -->
+        <div class="resume-form">
+
+          <!-- Basic Info -->
+          {{#if activeSection() === 'basics'}}
+          <div class="form-section">
+            <h2>Basic Info</h2>
+            <p class="form-section-desc">This is the first thing business owners see on your profile.</p>
+
+            <div class="avatar-upload">
+              <div class="avatar-preview">AL</div>
+              <div>
+                <button class="btn-ghost-sm">Upload Photo</button>
+                <p class="field-hint">JPG or PNG, max 2MB</p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="first-name">First name <span class="req">*</span></label>
+                <input id="first-name" type="text" placeholder="Ana" value="Ana" />
+              </div>
+              <div class="field">
+                <label for="last-name">Last name <span class="req">*</span></label>
+                <input id="last-name" type="text" placeholder="Lastname" value="L." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="title">Professional title <span class="req">*</span></label>
+              <input id="title" type="text" placeholder="e.g. Admin & Operations Specialist"
+                value="Admin & Operations Specialist" />
+            </div>
+
+            <div class="field">
+              <label for="bio">About you <span class="req">*</span></label>
+              <textarea id="bio" rows="4" placeholder="Tell business owners what makes you a great VA…">Experienced
+                administrative professional with 4+ years supporting founders, executives, and fast-growing
+                teams.</textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="location">Location</label>
+                <input id="location" type="text" placeholder="Philippines" value="Philippines" />
+              </div>
+              <div class="field">
+                <label for="timezone">Timezone</label>
+                <select id="timezone">
+                  <option selected>UTC+8 (Philippine Standard Time)</option>
+                  <option>UTC+0</option>
+                  <option>UTC-5 (EST)</option>
+                  <option>UTC-8 (PST)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          {{/if}}
+
+          <!-- Skills -->
+          {{#if activeSection() === 'skills'}}
+          <div class="form-section">
+            <h2>Skills & Tools</h2>
+            <p class="form-section-desc">Add the skills and tools you're proficient with. These are used to match you
+              with the right clients.</p>
+
+            <div class="field">
+              <label>Specializations <span class="req">*</span></label>
+              <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" checked /><span>Admin Support</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Social Media</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>E-commerce</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Bookkeeping</span></label>
+                <label class="checkbox-item"><input type="checkbox" checked /><span>Project Management</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Content Writing</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Customer Service</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Lead Generation</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="tools">Tools & Software <span class="req">*</span></label>
+              <input id="tools" type="text" placeholder="e.g. Google Workspace, Notion, Slack…"
+                value="Google Workspace, Notion, Slack, ClickUp, Zoom" />
+              <p class="field-hint">Separate with commas</p>
+            </div>
+
+            <div class="field">
+              <label for="language">Languages</label>
+              <input id="language" type="text" placeholder="English (Fluent), Filipino (Native)"
+                value="English (Fluent), Filipino (Native)" />
+            </div>
+          </div>
+          {{/if}}
+
+          <!-- Experience -->
+          {{#if activeSection() === 'experience'}}
+          <div class="form-section">
+            <h2>Work Experience</h2>
+            <p class="form-section-desc">Add your work history. Include remote roles and freelance gigs.</p>
+
+            <div class="experience-entry">
+              <div class="experience-entry-header">
+                <h3>Experience #1</h3>
+                <button class="btn-destructive-sm">Remove</button>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label>Job title <span class="req">*</span></label>
+                  <input type="text" value="Executive Assistant" />
+                </div>
+                <div class="field">
+                  <label>Company</label>
+                  <input type="text" value="TechStartup Inc." />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label>Start date</label>
+                  <input type="month" value="2022-01" />
+                </div>
+                <div class="field">
+                  <label>End date</label>
+                  <input type="month" placeholder="Leave blank if current" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <textarea rows="3">Managed CEO's calendar, inbox, and travel. Built internal wiki in Notion. Reduced
+                  meeting overhead by 30%.</textarea>
+              </div>
+            </div>
+
+            <button class="btn-add-entry">+ Add Another Experience</button>
+          </div>
+          {{/if}}
+
+          <!-- Portfolio -->
+          {{#if activeSection() === 'portfolio'}}
+          <div class="form-section">
+            <h2>Portfolio</h2>
+            <p class="form-section-desc">Share links, files, or descriptions of work you're proud of.</p>
+
+            <div class="portfolio-entry">
+              <div class="form-row">
+                <div class="field">
+                  <label>Project title</label>
+                  <input type="text" value="Notion HQ Build" />
+                </div>
+                <div class="field">
+                  <label>Link (optional)</label>
+                  <input type="url" placeholder="https://…" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Description</label>
+                <textarea rows="2">Built a complete company OS in Notion for a 15-person SaaS team.</textarea>
+              </div>
+            </div>
+
+            <button class="btn-add-entry">+ Add Portfolio Item</button>
+          </div>
+          {{/if}}
+
+          <!-- Rates & Hours -->
+          {{#if activeSection() === 'rates'}}
+          <div class="form-section">
+            <h2>Rates & Availability</h2>
+            <p class="form-section-desc">Set your hourly rate and how many hours you're available each week.</p>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="rate">Hourly rate (USD) <span class="req">*</span></label>
+                <div class="input-prefix">
+                  <span>$</span>
+                  <input id="rate" type="number" min="1" value="8" placeholder="8" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="hours">Hours available / week <span class="req">*</span></label>
+                <select id="hours">
+                  <option>Up to 20 hrs (Part-time)</option>
+                  <option selected>Up to 40 hrs (Full-time)</option>
+                  <option>Flexible</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Contract type</label>
+              <div class="checkbox-grid">
+                <label class="checkbox-item"><input type="checkbox" checked /><span>Part-time</span></label>
+                <label class="checkbox-item"><input type="checkbox" checked /><span>Full-time</span></label>
+                <label class="checkbox-item"><input type="checkbox" /><span>Project-based</span></label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="start">Availability start</label>
+              <select id="start">
+                <option selected>Immediately</option>
+                <option>Within 1 week</option>
+                <option>Within 2 weeks</option>
+                <option>Next month</option>
+              </select>
+            </div>
+
+            <div class="avail-toggle">
+              <div>
+                <strong>Show as Available</strong>
+                <p>Business owners can see you're open for new matches.</p>
+              </div>
+              <label class="toggle">
+                <input type="checkbox" checked />
+                <span class="toggle-track"><span class="toggle-thumb"></span></span>
+              </label>
+            </div>
+          </div>
+          {{/if}}
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  @scope (#va-resume-page) {
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :scope {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+
+    .shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 232px;
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 12px;
+      transition: width 0.2s;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar--collapsed {
+      width: 64px;
+    }
+
+    .sidebar--collapsed .sidebar-label,
+    .sidebar--collapsed .sidebar-logo,
+    .sidebar--collapsed .sidebar-role-badge,
+    .sidebar--collapsed .sidebar-user-info {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .sidebar-logo {
+      font-size: 20px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .sidebar-logo span {
+      color: #7c3aed;
+    }
+
+    .sidebar-toggle {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      background: #f8faff;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #64748b;
+    }
+
+    .sidebar-role-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      background: #ede9fe;
+      color: #7c3aed;
+      margin: 8px 4px 16px;
+      white-space: nowrap;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .sidebar-link:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .sidebar-link--active {
+      background: #f5f3ff;
+      color: #7c3aed;
+      font-weight: 600;
+    }
+
+    .sidebar-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      width: 20px;
+      text-align: center;
+    }
+
+    .sidebar-spacer {
+      flex: 1;
+    }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .sidebar-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-user-info strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .sidebar-user-info span {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      padding: 32px;
+      background: #f8faff;
+      overflow-y: auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .save-confirm {
+      font-size: 13px;
+      font-weight: 600;
+      color: #16a34a;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      padding: 10px 20px;
+      background: #7c3aed;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #6d28d9;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Resume layout */
+    .resume-layout {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .resume-nav {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .resume-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: none;
+      background: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .resume-nav-item:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .resume-nav-item--active {
+      background: #f5f3ff;
+      color: #7c3aed;
+      font-weight: 600;
+    }
+
+    /* Form section */
+    .resume-form {
+      min-width: 0;
+    }
+
+    .form-section {
+      background: #fff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .form-section h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-section-desc {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 24px;
+    }
+
+    /* Avatar upload */
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .avatar-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost-sm {
+      padding: 7px 14px;
+      background: #fff;
+      color: #0f172a;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .btn-ghost-sm:hover {
+      background: #f1f5f9;
+    }
+
+    /* Fields */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 0;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .req {
+      color: #ef4444;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="url"],
+    input[type="number"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      color: #0f172a;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    .input-prefix {
+      position: relative;
+    }
+
+    .input-prefix span {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #64748b;
+      pointer-events: none;
+    }
+
+    .input-prefix input {
+      padding-left: 26px;
+    }
+
+    /* Checkboxes */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: #7c3aed;
+      cursor: pointer;
+    }
+
+    /* Experience entry */
+    .experience-entry {
+      background: #f8faff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .experience-entry-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .experience-entry-header h3 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-destructive-sm {
+      padding: 5px 12px;
+      background: #fff;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-destructive-sm:hover {
+      background: #fef2f2;
+    }
+
+    .portfolio-entry {
+      background: #f8faff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .btn-add-entry {
+      width: 100%;
+      padding: 12px;
+      background: #fff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      color: #64748b;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn-add-entry:hover {
+      border-color: #7c3aed;
+      color: #7c3aed;
+    }
+
+    /* Toggle */
+    .avail-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8faff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .avail-toggle strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .avail-toggle p {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .toggle {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .toggle input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      display: block;
+      width: 44px;
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 100px;
+      transition: background 0.2s;
+      position: relative;
+    }
+
+    .toggle input:checked+.toggle-track {
+      background: #7c3aed;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    .toggle input:checked+.toggle-track .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    @media (max-width: 900px) {
+      .resume-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .resume-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        position: static;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  }
+</style>

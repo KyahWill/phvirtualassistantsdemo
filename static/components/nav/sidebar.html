@@ -1,0 +1,303 @@
+<script>
+  import { signal } from "core";
+
+  /**
+   * @param {Object}  props
+   * @param {'bo'|'va'} props.role     — business-owner or virtual-assistant
+   * @param {string}  props.active     — current route key, e.g. 'resumes' | 'my-team' | 'profile'
+   * @param {string}  props.userName
+   * @param {string}  props.userInitials
+   * @param {boolean} props.collapsed  — start collapsed on mobile
+   */
+  export default function ({
+    role = 'bo',
+    active = '',
+    userName = 'User',
+    userInitials = 'U',
+    collapsed = false,
+  }) {
+    const [isCollapsed, setCollapsed] = signal(collapsed)
+
+    const toggle = () => setCollapsed(!isCollapsed())
+  }
+</script>
+
+<aside class="c-sidebar c-sidebar--{{role}} {{#if isCollapsed()}}c-sidebar--collapsed{{/if}}">
+
+  <!-- Header / logo -->
+  <div class="c-sidebar__header">
+    <div class="c-sidebar__logo">PH<span>VA</span></div>
+    <button class="c-sidebar__toggle" on:click="{{toggle}}" aria-label="Toggle sidebar">
+      {{#if isCollapsed()}}→{{:else}}←{{/if}}
+    </button>
+  </div>
+
+  <!-- Role badge -->
+  <div class="c-sidebar__role-badge">
+    {{#if role === 'bo'}}
+      <span class="c-sidebar__role-label c-sidebar__role-label--bo">Business Owner</span>
+    {{:else}}
+      <span class="c-sidebar__role-label c-sidebar__role-label--va">Virtual Assistant</span>
+    {{/if}}
+  </div>
+
+  <!-- Nav links -->
+  <nav class="c-sidebar__nav">
+
+    {{#if role === 'bo'}}
+      <a href="/bo" class="c-sidebar__link {{#if active === 'resumes'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">📋</span>
+        <span class="c-sidebar__label">Browse Resumes</span>
+      </a>
+      <a href="/bo/view" class="c-sidebar__link {{#if active === 'my-team'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">👥</span>
+        <span class="c-sidebar__label">My Team</span>
+      </a>
+      <a href="/bo/matches" class="c-sidebar__link {{#if active === 'matches'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">🤝</span>
+        <span class="c-sidebar__label">Match Requests</span>
+      </a>
+      <a href="/bo/messages" class="c-sidebar__link {{#if active === 'messages'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">💬</span>
+        <span class="c-sidebar__label">Messages</span>
+      </a>
+    {{:else}}
+      <a href="/va" class="c-sidebar__link {{#if active === 'dashboard'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">🏠</span>
+        <span class="c-sidebar__label">Dashboard</span>
+      </a>
+      <a href="/va/resume" class="c-sidebar__link {{#if active === 'resume'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">📄</span>
+        <span class="c-sidebar__label">My Resume</span>
+      </a>
+      <a href="/va/matches" class="c-sidebar__link {{#if active === 'matches'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">🤝</span>
+        <span class="c-sidebar__label">My Matches</span>
+      </a>
+      <a href="/va/messages" class="c-sidebar__link {{#if active === 'messages'}}c-sidebar__link--active{{/if}}">
+        <span class="c-sidebar__icon">💬</span>
+        <span class="c-sidebar__label">Messages</span>
+      </a>
+    {{/if}}
+
+  </nav>
+
+  <!-- Spacer -->
+  <div class="c-sidebar__spacer"></div>
+
+  <!-- Settings & user footer -->
+  <div class="c-sidebar__footer">
+    <a href="/settings" class="c-sidebar__link {{#if active === 'settings'}}c-sidebar__link--active{{/if}}">
+      <span class="c-sidebar__icon">⚙️</span>
+      <span class="c-sidebar__label">Settings</span>
+    </a>
+    <div class="c-sidebar__user">
+      <div class="c-sidebar__user-avatar">{{userInitials}}</div>
+      <div class="c-sidebar__user-info">
+        <strong>{{userName}}</strong>
+        <span>{{#if role === 'bo'}}Business Owner{{:else}}Virtual Assistant{{/if}}</span>
+      </div>
+    </div>
+  </div>
+
+</aside>
+
+<style>
+  @scope (.c-sidebar) {
+    :scope {
+      display: flex;
+      flex-direction: column;
+      width: 240px;
+      min-height: 100vh;
+      background: #fff;
+      border-right: 1px solid #e2e8f0;
+      padding: 20px 12px;
+      transition: width 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    /* Collapsed */
+    :scope.c-sidebar--collapsed {
+      width: 68px;
+    }
+    :scope.c-sidebar--collapsed .c-sidebar__label,
+    :scope.c-sidebar--collapsed .c-sidebar__role-badge,
+    :scope.c-sidebar--collapsed .c-sidebar__user-info,
+    :scope.c-sidebar--collapsed .c-sidebar__logo { opacity: 0; pointer-events: none; width: 0; overflow: hidden; }
+
+    /* Header */
+    .c-sidebar__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding: 0 4px;
+    }
+
+    .c-sidebar__logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0f172a;
+      transition: opacity 0.15s, width 0.2s;
+      white-space: nowrap;
+    }
+    .c-sidebar__logo span { color: #2563eb; }
+
+    .c-sidebar__toggle {
+      width: 28px;
+      height: 28px;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      background: #f8faff;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: #64748b;
+      transition: background 0.15s;
+    }
+    .c-sidebar__toggle:hover { background: #e2e8f0; }
+
+    /* Role badge */
+    .c-sidebar__role-badge {
+      padding: 0 4px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: opacity 0.15s;
+    }
+    .c-sidebar__role-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+    .c-sidebar__role-label--bo { background: #dbeafe; color: #2563eb; }
+    .c-sidebar__role-label--va { background: #ede9fe; color: #7c3aed; }
+
+    /* Nav */
+    .c-sidebar__nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .c-sidebar__link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      text-decoration: none;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.15s, color 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .c-sidebar__link:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Active state — varies by role */
+    :scope.c-sidebar--bo .c-sidebar__link--active {
+      background: #eff6ff;
+      color: #2563eb;
+      font-weight: 600;
+    }
+    :scope.c-sidebar--va .c-sidebar__link--active {
+      background: #f5f3ff;
+      color: #7c3aed;
+      font-weight: 600;
+    }
+
+    .c-sidebar__icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      width: 20px;
+      text-align: center;
+    }
+
+    .c-sidebar__label {
+      transition: opacity 0.15s, width 0.2s;
+      overflow: hidden;
+    }
+
+    /* Spacer */
+    .c-sidebar__spacer { flex: 1; }
+
+    /* Footer */
+    .c-sidebar__footer {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .c-sidebar__user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .c-sidebar__user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .c-sidebar__user-info {
+      overflow: hidden;
+      transition: opacity 0.15s, width 0.2s;
+    }
+    .c-sidebar__user-info strong {
+      display: block;
+      font-size: 13px;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .c-sidebar__user-info span {
+      font-size: 11px;
+      color: #64748b;
+      white-space: nowrap;
+    }
+
+    /* Mobile overlay */
+    @media (max-width: 768px) {
+      :scope {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        z-index: 200;
+        box-shadow: 4px 0 24px rgba(0,0,0,0.1);
+      }
+      :scope.c-sidebar--collapsed {
+        width: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+    }
+  }
+</style>

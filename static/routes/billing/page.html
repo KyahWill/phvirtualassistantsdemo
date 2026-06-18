@@ -1,0 +1,364 @@
+<script>
+  import { signal } from "core";
+
+  export default function () {
+    const [sidebarOpen, setSidebarOpen] = signal(true)
+
+    const plans = [
+      {
+        id: 'basic',
+        name: 'Basic',
+        badge: null,
+        price: '₱100',
+        description: 'Get your profile in front of business owners and start landing clients.',
+        features: [
+          { text: 'Profile visible to Business Owners', key: true },
+          { text: 'AI Resume Builder', key: false },
+          { text: 'AI Profile Optimizer', key: false },
+          { text: 'AI Cover Letter Generator', key: false },
+          { text: 'AI Interview Prep Coach', key: false },
+        ],
+        included: [true, true, false, false, false],
+        gradient: 'linear-gradient(135deg,#2563eb,#3b82f6)',
+      },
+      {
+        id: 'pro',
+        name: 'Pro',
+        badge: 'Best Value',
+        price: '₱200',
+        description: 'Unlock every AI tool and stand out with a fully optimized presence.',
+        features: [
+          { text: 'Profile visible to Business Owners', key: true },
+          { text: 'AI Resume Builder', key: false },
+          { text: 'AI Profile Optimizer', key: false },
+          { text: 'AI Cover Letter Generator', key: false },
+          { text: 'AI Interview Prep Coach', key: false },
+        ],
+        included: [true, true, true, true, true],
+        gradient: 'linear-gradient(135deg,#7c3aed,#a855f7)',
+      },
+    ]
+  }
+</script>
+
+<div id="billing-page">
+  <div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar {{#if !sidebarOpen()}}sidebar--collapsed{{/if}}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">PH<span>VA</span></div>
+        <button class="sidebar-toggle" on:click="{{() => setSidebarOpen(!sidebarOpen())}}">
+          {{#if sidebarOpen()}}←{{:else}}→{{/if}}
+        </button>
+      </div>
+      <span class="sidebar-role-badge">Virtual Assistant</span>
+      <nav class="sidebar-nav">
+        <a href="/va" class="sidebar-link">
+          <span class="sidebar-icon">🏠</span>
+          <span class="sidebar-label">Dashboard</span>
+        </a>
+        <a href="/va/resume" class="sidebar-link">
+          <span class="sidebar-icon">📄</span>
+          <span class="sidebar-label">My Resume</span>
+        </a>
+        <a href="/va/matches" class="sidebar-link">
+          <span class="sidebar-icon">🤝</span>
+          <span class="sidebar-label">My Matches</span>
+        </a>
+        <a href="/va/messages" class="sidebar-link">
+          <span class="sidebar-icon">💬</span>
+          <span class="sidebar-label">Messages</span>
+        </a>
+        <a href="/billing" class="sidebar-link sidebar-link--active">
+          <span class="sidebar-icon">💳</span>
+          <span class="sidebar-label">Billing</span>
+        </a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link">
+          <span class="sidebar-icon">⚙️</span>
+          <span class="sidebar-label">Settings</span>
+        </a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AL</div>
+          <div class="sidebar-user-info">
+            <strong>Ana L.</strong>
+            <span>Virtual Assistant</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div>
+          <h1>Upgrade Your Plan</h1>
+          <p>Subscribe to get found by clients and unlock powerful AI tools.</p>
+        </div>
+      </div>
+
+      <!-- Visibility warning banner -->
+      <div class="visibility-banner">
+        <div class="visibility-icon">👁️</div>
+        <div class="visibility-body">
+          <strong>Your profile is currently hidden from Business Owners</strong>
+          <p>Only subscribed VAs appear in search results. Choose a plan below to become discoverable and start receiving match requests.</p>
+        </div>
+      </div>
+
+      <!-- Plan cards -->
+      <div class="plans-grid">
+        {{#each plans as plan}}
+        <div class="plan-card {{#if plan().badge}}plan-card--featured{{/if}}">
+
+          {{#if plan().badge}}
+          <div class="plan-badge">{{plan().badge}}</div>
+          {{/if}}
+
+          <div class="plan-top" style="background:{{plan().gradient}}">
+            <span class="plan-name">{{plan().name}}</span>
+            <div class="plan-price-wrap">
+              <span class="plan-price">{{plan().price}}</span>
+              <span class="plan-per">/mo</span>
+            </div>
+          </div>
+
+          <div class="plan-body">
+            <p class="plan-desc">{{plan().description}}</p>
+
+            <ul class="plan-features">
+              {{#each plan().features as feature, i}}
+              <li class="plan-feature {{#if plan().included[i()]}}plan-feature--yes{{:else}}plan-feature--no{{/if}}">
+                <span class="feature-icon">{{#if plan().included[i()]}}✓{{:else}}–{{/if}}</span>
+                <span class="feature-text {{#if feature().key}}feature-text--key{{/if}}">{{feature().text}}</span>
+              </li>
+              {{/each}}
+            </ul>
+
+            <!-- Paste your PayPal Subscribe Button here for the {{plan.name}} plan -->
+            <div class="paypal-wrap">
+              <!-- PayPal Button: {{plan.name}} -->
+              <button class="paypal-placeholder">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="1" y="4" width="22" height="16" rx="2" ry="2"/>
+                  <line x1="1" y1="10" x2="23" y2="10"/>
+                </svg>
+                Subscribe with PayPal
+              </button>
+            </div>
+          </div>
+        </div>
+        {{/each}}
+      </div>
+
+      <!-- Feature comparison -->
+      <div class="compare-section">
+        <h2>What's included in every plan</h2>
+        <div class="compare-grid">
+          <div class="compare-item">
+            <span class="compare-icon">👁️</span>
+            <div>
+              <strong>Profile Visibility</strong>
+              <p>Your profile appears in Business Owner searches the moment you subscribe.</p>
+            </div>
+          </div>
+          <div class="compare-item">
+            <span class="compare-icon">📝</span>
+            <div>
+              <strong>AI Resume Builder</strong>
+              <p>Generate a polished, keyword-optimized resume tailored to the roles you want.</p>
+            </div>
+          </div>
+          <div class="compare-item">
+            <span class="compare-icon">✨</span>
+            <div>
+              <strong>AI Profile Optimizer</strong>
+              <p>Get data-driven suggestions to improve your headline, bio, and skills section.</p>
+            </div>
+          </div>
+          <div class="compare-item">
+            <span class="compare-icon">✉️</span>
+            <div>
+              <strong>AI Cover Letter Generator</strong>
+              <p>Instantly craft personalized pitches for every client you want to work with.</p>
+            </div>
+          </div>
+          <div class="compare-item">
+            <span class="compare-icon">🎤</span>
+            <div>
+              <strong>AI Interview Prep Coach</strong>
+              <p>Practice common client questions and get instant feedback on your answers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAQ strip -->
+      <div class="faq-card">
+        <h3>Common Questions</h3>
+        <div class="faq-list">
+          <div class="faq-item">
+            <strong>Can I cancel anytime?</strong>
+            <p>Yes. Cancel from your PayPal account at any time. Your profile stays visible until the current billing period ends.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Can I switch plans?</strong>
+            <p>Absolutely. Upgrade or downgrade by canceling your current PayPal subscription and subscribing to a new plan.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Will Business Owners see me immediately after subscribing?</strong>
+            <p>Yes — your profile becomes visible to Business Owners as soon as your subscription is confirmed by PayPal.</p>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<style>
+  @scope (#billing-page) {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :scope {
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
+--text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --surface: #f8faff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+    }
+
+    .shell { display: flex; min-height: 100vh; }
+
+    /* ── Sidebar (mirrors VA dashboard) ── */
+    .sidebar { width: 232px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 20px 12px; transition: width 0.2s; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .sidebar--collapsed { width: 64px; }
+    .sidebar--collapsed .sidebar-label,
+    .sidebar--collapsed .sidebar-logo,
+    .sidebar--collapsed .sidebar-role-badge,
+    .sidebar--collapsed .sidebar-user-info { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 0 4px; }
+    .sidebar-logo { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .sidebar-logo span { color: var(--purple); }
+    .sidebar-toggle { width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--muted); }
+    .sidebar-role-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: #ede9fe; color: var(--purple); margin: 8px 4px 16px; white-space: nowrap; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: var(--muted); font-size: 14px; font-weight: 500; transition: background 0.15s; white-space: nowrap; overflow: hidden; }
+    .sidebar-link:hover { background: #f1f5f9; color: var(--text); }
+    .sidebar-link--active { background: #f5f3ff; color: var(--purple); font-weight: 600; }
+    .sidebar-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); margin-top: 4px; overflow: hidden; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), #a855f7); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-user-info strong { display: block; font-size: 13px; }
+    .sidebar-user-info span { font-size: 11px; color: var(--muted); }
+
+    /* ── Main ── */
+    .main { flex: 1; padding: 32px; background: var(--surface); overflow-y: auto; }
+
+    .page-header { margin-bottom: 24px; }
+    .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: var(--muted); }
+
+    /* ── Visibility banner ── */
+    .visibility-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #fff7ed;
+      border: 1.5px solid #fed7aa;
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 28px;
+    }
+    .visibility-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+    .visibility-body strong { display: block; font-size: 15px; font-weight: 700; color: #c2410c; margin-bottom: 4px; }
+    .visibility-body p { font-size: 13px; color: #9a3412; line-height: 1.55; }
+
+    /* ── Plan cards ── */
+    .plans-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 40px; max-width: 720px; }
+
+    .plan-card { background: #fff; border: 1.5px solid var(--border); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; position: relative; transition: box-shadow 0.2s, transform 0.2s; }
+    .plan-card:hover { box-shadow: 0 6px 30px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .plan-card--featured { border-color: var(--purple); box-shadow: 0 4px 24px rgba(124,58,237,0.15); }
+
+    .plan-badge { position: absolute; top: 14px; right: 14px; background: #fff; color: var(--purple); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 100px; letter-spacing: 0.4px; }
+
+    .plan-top { padding: 24px 22px 20px; color: #fff; }
+    .plan-name { display: block; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; margin-bottom: 10px; }
+    .plan-price-wrap { display: flex; align-items: baseline; gap: 4px; }
+    .plan-price { font-size: 36px; font-weight: 800; letter-spacing: -1px; }
+    .plan-per { font-size: 14px; font-weight: 500; opacity: 0.8; }
+    .plan-annual-note { display: block; font-size: 12px; opacity: 0.75; margin-top: 4px; }
+
+    .plan-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; gap: 0; }
+    .plan-desc { font-size: 13px; color: var(--muted); line-height: 1.55; margin-bottom: 18px; }
+
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; flex: 1; }
+    .plan-feature { display: flex; align-items: flex-start; gap: 10px; }
+    .feature-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .plan-feature--yes .feature-icon { background: #dcfce7; color: #16a34a; }
+    .plan-feature--no .feature-icon { background: #f1f5f9; color: #94a3b8; }
+    .feature-text { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .feature-text--key { font-weight: 600; color: var(--text); }
+    .plan-feature--no .feature-text { color: #94a3b8; }
+
+    /* ── PayPal button area ── */
+    .paypal-wrap { margin-top: auto; }
+    .paypal-placeholder {
+      width: 100%;
+      padding: 12px;
+      background: #0070ba;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s;
+      letter-spacing: 0.2px;
+    }
+    .paypal-placeholder:hover { background: #005ea6; }
+
+    /* ── Feature comparison ── */
+    .compare-section { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+    .compare-section h2 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .compare-item { display: flex; gap: 12px; }
+    .compare-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+    .compare-item strong { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .compare-item p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    /* ── FAQ ── */
+    .faq-card { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 28px; }
+    .faq-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 18px; }
+    .faq-list { display: flex; flex-direction: column; gap: 16px; }
+    .faq-item strong { display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+    .faq-item p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .plans-grid { grid-template-columns: 1fr; max-width: 420px; }
+      .compare-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 680px) {
+      .main { padding: 20px 16px; }
+      .compare-grid { grid-template-columns: 1fr; }
+    }
+  }
+</style>

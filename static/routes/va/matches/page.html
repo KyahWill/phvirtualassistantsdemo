@@ -1,0 +1,161 @@
+<script>
+  import { signal } from "core";
+
+  export default function () {
+    const [tab, setTab] = signal('pending')
+    const [sidebarOpen, setSidebarOpen] = signal(true)
+
+    const matches = [
+      { id: 1, company: 'TechFlow Inc.',      role: 'Admin VA (Full-time)',    initials: 'TF', sent: 'Jun 15', status: 'pending',  note: 'Hi Ana, we're looking for a reliable admin VA to handle our exec's calendar and inbox. 40 hrs/week.' },
+      { id: 2, company: 'BrightMark Agency',  role: 'Social Media Manager',    initials: 'BM', sent: 'Jun 10', status: 'accepted', note: 'We run social for 5 clients and need someone to manage scheduling and engagement.' },
+      { id: 3, company: 'NovaBiz',            role: 'Executive Assistant',     initials: 'NB', sent: 'Jun 7',  status: 'declined', note: 'Looking for an EA to support our CEO. Must be available during PST hours.' },
+      { id: 4, company: 'GrowthLab',          role: 'Project Coordinator',     initials: 'GL', sent: 'Jun 3',  status: 'pending',  note: 'We need a detail-oriented coordinator for our ongoing product launches.' },
+    ]
+
+    const accept = (id) => {
+      // optimistic update — real implementation calls API
+    }
+    const decline = (id) => {
+      // optimistic update — real implementation calls API
+    }
+  }
+</script>
+
+<div id="va-matches-page">
+  <div class="shell">
+
+    <aside class="sidebar {{#if !sidebarOpen()}}sidebar--collapsed{{/if}}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">PH<span>VA</span></div>
+        <button class="sidebar-toggle" on:click="{{() => setSidebarOpen(!sidebarOpen())}}">{{#if sidebarOpen()}}←{{:else}}→{{/if}}</button>
+      </div>
+      <span class="sidebar-role-badge">Virtual Assistant</span>
+      <nav class="sidebar-nav">
+        <a href="/va"          class="sidebar-link"><span class="sidebar-icon">🏠</span><span class="sidebar-label">Dashboard</span></a>
+        <a href="/va/resume"   class="sidebar-link"><span class="sidebar-icon">📄</span><span class="sidebar-label">My Resume</span></a>
+        <a href="/va/matches"  class="sidebar-link sidebar-link--active"><span class="sidebar-icon">🤝</span><span class="sidebar-label">My Matches</span></a>
+        <a href="/va/messages" class="sidebar-link"><span class="sidebar-icon">💬</span><span class="sidebar-label">Messages</span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span class="sidebar-label">Settings</span></a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AL</div>
+          <div class="sidebar-user-info"><strong>Ana L.</strong><span>Virtual Assistant</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div><h1>My Matches</h1><p>Match requests from business owners — accept the ones that fit.</p></div>
+        <a href="/va/resume" class="btn-primary">Update Resume</a>
+      </div>
+
+      <div class="tabs">
+        <button class="tab {{#if tab() === 'pending'}}tab--active{{/if}}"  on:click="{{() => setTab('pending')}}">Pending</button>
+        <button class="tab {{#if tab() === 'accepted'}}tab--active{{/if}}" on:click="{{() => setTab('accepted')}}">Accepted</button>
+        <button class="tab {{#if tab() === 'declined'}}tab--active{{/if}}" on:click="{{() => setTab('declined')}}">Declined</button>
+        <button class="tab {{#if tab() === 'all'}}tab--active{{/if}}"      on:click="{{() => setTab('all')}}">All</button>
+      </div>
+
+      <div class="match-list">
+        {{#each matches as m}}
+          <div class="match-card">
+            <div class="match-card-top">
+              <div class="company-avatar">{{m().initials}}</div>
+              <div class="match-info">
+                <strong>{{m().company}}</strong>
+                <span>{{m().role}}</span>
+              </div>
+              <span class="match-date">{{m().sent}}</span>
+              <span class="badge badge--{{m().status}}">
+                {{#if m().status === 'pending'}}New request{{/if}}
+                {{#if m().status === 'accepted'}}Accepted{{/if}}
+                {{#if m().status === 'declined'}}Declined{{/if}}
+              </span>
+            </div>
+            <div class="match-note">
+              <p class="match-note-label">Their message</p>
+              <p>{{m().note}}</p>
+            </div>
+            {{#if m().status === 'pending'}}
+              <div class="match-card-actions">
+                <button class="btn-accept" on:click="{{() => accept(m().id)}}">Accept</button>
+                <button class="btn-decline" on:click="{{() => decline(m().id)}}">Decline</button>
+              </div>
+            {{/if}}
+            {{#if m().status === 'accepted'}}
+              <div class="match-card-actions">
+                <a href="/va/messages" class="btn-primary-sm">Open Chat</a>
+              </div>
+            {{/if}}
+          </div>
+        {{/each}}
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  @scope (#va-matches-page) {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :scope { font-family: 'Segoe UI', system-ui, sans-serif; color: #0f172a; }
+    .shell { display: flex; min-height: 100vh; }
+
+    .sidebar { width: 232px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 20px 12px; transition: width 0.2s; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .sidebar--collapsed { width: 64px; }
+    .sidebar--collapsed .sidebar-label,.sidebar--collapsed .sidebar-logo,.sidebar--collapsed .sidebar-role-badge,.sidebar--collapsed .sidebar-user-info { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 0 4px; }
+    .sidebar-logo { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .sidebar-logo span { color: #7c3aed; }
+    .sidebar-toggle { width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8faff; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #64748b; }
+    .sidebar-role-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: #ede9fe; color: #7c3aed; margin: 8px 4px 16px; white-space: nowrap; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: #64748b; font-size: 14px; font-weight: 500; transition: background 0.15s; white-space: nowrap; overflow: hidden; }
+    .sidebar-link:hover { background: #f1f5f9; color: #0f172a; }
+    .sidebar-link--active { background: #f5f3ff; color: #7c3aed; font-weight: 600; }
+    .sidebar-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 4px; overflow: hidden; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#7c3aed,#a855f7); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-user-info strong { display: block; font-size: 13px; }
+    .sidebar-user-info span { font-size: 11px; color: #64748b; }
+
+    .main { flex: 1; padding: 32px; background: #f8faff; }
+    .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
+    .page-header p { font-size: 14px; color: #64748b; }
+    .btn-primary { display: inline-block; padding: 10px 20px; background: #7c3aed; color: #fff; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary:hover { background: #6d28d9; }
+
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e2e8f0; margin-bottom: 20px; }
+    .tab { padding: 10px 18px; background: none; border: none; border-bottom: 2px solid transparent; font-family: inherit; font-size: 14px; font-weight: 500; color: #64748b; cursor: pointer; transition: color 0.15s, border-color 0.15s; margin-bottom: -1px; }
+    .tab:hover { color: #0f172a; }
+    .tab--active { color: #7c3aed; border-bottom-color: #7c3aed; font-weight: 600; }
+
+    .match-list { display: flex; flex-direction: column; gap: 12px; }
+    .match-card { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 20px; }
+    .match-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .company-avatar { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .match-info { flex: 1; min-width: 120px; }
+    .match-info strong { display: block; font-size: 14px; font-weight: 700; }
+    .match-info span { font-size: 12px; color: #64748b; }
+    .match-date { font-size: 12px; color: #94a3b8; }
+    .badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+    .badge--pending  { background: #fef3c7; color: #d97706; }
+    .badge--accepted { background: #dcfce7; color: #16a34a; }
+    .badge--declined { background: #fee2e2; color: #dc2626; }
+    .match-note { background: #f8faff; border-radius: 9px; padding: 12px 14px; margin-bottom: 14px; }
+    .match-note-label { font-size: 11px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .match-note p:last-child { font-size: 13px; color: #64748b; line-height: 1.5; }
+    .match-card-actions { display: flex; gap: 8px; }
+    .btn-accept  { padding: 8px 18px; background: #7c3aed; color: #fff; border: none; border-radius: 8px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-accept:hover { background: #6d28d9; }
+    .btn-decline { padding: 8px 18px; background: #fff; color: #64748b; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; }
+    .btn-decline:hover { background: #f1f5f9; }
+    .btn-primary-sm { padding: 7px 14px; background: #7c3aed; color: #fff; border: none; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary-sm:hover { background: #6d28d9; }
+  }
+</style>

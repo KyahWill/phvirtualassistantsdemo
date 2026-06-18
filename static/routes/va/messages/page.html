@@ -1,0 +1,163 @@
+<script>
+  import { signal } from "core";
+
+  export default function () {
+    const [sidebarOpen, setSidebarOpen] = signal(true)
+    const [activeThread, setActiveThread] = signal(0)
+    const [draft, setDraft] = signal('')
+
+    const threads = [
+      { id: 0, company: 'BrightMark Agency', initials: 'BM', grad: 'linear-gradient(135deg,#2563eb,#7c3aed)', lastMsg: 'Great, let's schedule a call!', time: '5m ago', unread: true,
+        messages: [
+          { from: 'them', text: 'Hi Ana! We accepted your match request. Really impressed by your profile.', time: '10:00 AM' },
+          { from: 'me',   text: 'Thank you so much! I'm excited about the opportunity. Can you tell me more about the scope?', time: '10:08 AM' },
+          { from: 'them', text: 'Of course — it's roughly 20 hrs/week managing 3 client social accounts. Flexible hours.', time: '10:12 AM' },
+          { from: 'me',   text: 'That works perfectly with my schedule. When can we start?', time: '10:15 AM' },
+          { from: 'them', text: 'Great, let's schedule a call!', time: '10:18 AM' },
+        ]
+      },
+      { id: 1, company: 'TechFlow Inc.', initials: 'TF', grad: 'linear-gradient(135deg,#059669,#10b981)', lastMsg: 'We'll be in touch shortly.', time: '2h ago', unread: false,
+        messages: [
+          { from: 'them', text: 'Hi Ana, we reviewed your resume and are interested. We'll be in touch shortly.', time: '8:30 AM' },
+        ]
+      },
+    ]
+
+    const sendMessage = () => {
+      if (!draft().trim()) return
+      setDraft('')
+    }
+  }
+</script>
+
+<div id="va-messages-page">
+  <div class="shell">
+
+    <aside class="sidebar {{#if !sidebarOpen()}}sidebar--collapsed{{/if}}">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">PH<span>VA</span></div>
+        <button class="sidebar-toggle" on:click="{{() => setSidebarOpen(!sidebarOpen())}}">{{#if sidebarOpen()}}←{{:else}}→{{/if}}</button>
+      </div>
+      <span class="sidebar-role-badge">Virtual Assistant</span>
+      <nav class="sidebar-nav">
+        <a href="/va"          class="sidebar-link"><span class="sidebar-icon">🏠</span><span class="sidebar-label">Dashboard</span></a>
+        <a href="/va/resume"   class="sidebar-link"><span class="sidebar-icon">📄</span><span class="sidebar-label">My Resume</span></a>
+        <a href="/va/matches"  class="sidebar-link"><span class="sidebar-icon">🤝</span><span class="sidebar-label">My Matches</span></a>
+        <a href="/va/messages" class="sidebar-link sidebar-link--active"><span class="sidebar-icon">💬</span><span class="sidebar-label">Messages</span></a>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <a href="/settings" class="sidebar-link"><span class="sidebar-icon">⚙️</span><span class="sidebar-label">Settings</span></a>
+        <div class="sidebar-user">
+          <div class="sidebar-avatar">AL</div>
+          <div class="sidebar-user-info"><strong>Ana L.</strong><span>Virtual Assistant</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="messages-layout">
+        <div class="thread-list">
+          <div class="thread-list-header"><h2>Messages</h2></div>
+          {{#each threads as t}}
+            <button class="thread-item {{#if activeThread() === t().id}}thread-item--active{{/if}}" on:click="{{() => setActiveThread(t().id)}}">
+              <div class="company-avatar" style="background:{{t().grad}}">{{t().initials}}</div>
+              <div class="thread-info">
+                <div class="thread-name-row">
+                  <strong>{{t().company}}</strong>
+                  <span class="thread-time">{{t().time}}</span>
+                </div>
+                <p class="thread-preview">{{t().lastMsg}}</p>
+              </div>
+              {{#if t().unread}}<span class="unread-dot"></span>{{/if}}
+            </button>
+          {{/each}}
+        </div>
+
+        {{#each threads as t}}
+          {{#if activeThread() === t().id}}
+            <div class="chat-window">
+              <div class="chat-header">
+                <div class="company-avatar" style="background:{{t().grad}}">{{t().initials}}</div>
+                <div><strong>{{t().company}}</strong></div>
+              </div>
+              <div class="chat-body">
+                {{#each t().messages as msg}}
+                  <div class="bubble-row bubble-row--{{msg().from}}">
+                    <div class="bubble bubble--{{msg().from}}">
+                      <p>{{msg().text}}</p>
+                      <span class="bubble-time">{{msg().time}}</span>
+                    </div>
+                  </div>
+                {{/each}}
+              </div>
+              <div class="chat-input-row">
+                <input class="chat-input" type="text" placeholder="Type a message…" value="{{draft()}}" on:input="{{(e) => setDraft(e.target.value)}}" on:keydown="{{(e) => e.key === 'Enter' && sendMessage()}}" />
+                <button class="btn-send" on:click="{{sendMessage}}">Send</button>
+              </div>
+            </div>
+          {{/if}}
+        {{/each}}
+      </div>
+    </main>
+  </div>
+</div>
+
+<style>
+  @scope (#va-messages-page) {
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :scope { font-family: 'Segoe UI', system-ui, sans-serif; color: #0f172a; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 232px; flex-shrink: 0; background: #fff; border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; padding: 20px 12px; transition: width 0.2s; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+    .sidebar--collapsed { width: 64px; }
+    .sidebar--collapsed .sidebar-label,.sidebar--collapsed .sidebar-logo,.sidebar--collapsed .sidebar-role-badge,.sidebar--collapsed .sidebar-user-info { opacity: 0; width: 0; overflow: hidden; pointer-events: none; }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; padding: 0 4px; }
+    .sidebar-logo { font-size: 20px; font-weight: 800; white-space: nowrap; }
+    .sidebar-logo span { color: #7c3aed; }
+    .sidebar-toggle { width: 28px; height: 28px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8faff; cursor: pointer; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #64748b; }
+    .sidebar-role-badge { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 10px; border-radius: 100px; background: #ede9fe; color: #7c3aed; margin: 8px 4px 16px; white-space: nowrap; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 2px; }
+    .sidebar-link { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; text-decoration: none; color: #64748b; font-size: 14px; font-weight: 500; transition: background 0.15s; white-space: nowrap; overflow: hidden; }
+    .sidebar-link:hover { background: #f1f5f9; color: #0f172a; }
+    .sidebar-link--active { background: #f5f3ff; color: #7c3aed; font-weight: 600; }
+    .sidebar-icon { font-size: 16px; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-footer { display: flex; flex-direction: column; gap: 4px; }
+    .sidebar-user { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 4px; overflow: hidden; }
+    .sidebar-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,#7c3aed,#a855f7); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .sidebar-user-info strong { display: block; font-size: 13px; }
+    .sidebar-user-info span { font-size: 11px; color: #64748b; }
+    .main { flex: 1; overflow: hidden; }
+    .messages-layout { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+    .thread-list { border-right: 1px solid #e2e8f0; background: #fff; overflow-y: auto; }
+    .thread-list-header { padding: 20px 16px 12px; border-bottom: 1px solid #e2e8f0; }
+    .thread-list-header h2 { font-size: 16px; font-weight: 700; }
+    .thread-item { width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: none; background: none; cursor: pointer; font-family: inherit; text-align: left; border-bottom: 1px solid #f1f5f9; transition: background 0.1s; position: relative; }
+    .thread-item:hover { background: #f8faff; }
+    .thread-item--active { background: #f5f3ff; }
+    .company-avatar { width: 40px; height: 40px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .thread-info { flex: 1; min-width: 0; }
+    .thread-name-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+    .thread-name-row strong { font-size: 14px; font-weight: 700; }
+    .thread-time { font-size: 11px; color: #94a3b8; }
+    .thread-preview { font-size: 12px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+    .unread-dot { position: absolute; top: 16px; right: 16px; width: 8px; height: 8px; border-radius: 50%; background: #7c3aed; }
+    .chat-window { display: flex; flex-direction: column; background: #f8faff; }
+    .chat-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+    .chat-header strong { font-size: 14px; font-weight: 700; }
+    .chat-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .bubble-row { display: flex; }
+    .bubble-row--me   { justify-content: flex-end; }
+    .bubble-row--them { justify-content: flex-start; }
+    .bubble { max-width: 68%; padding: 10px 14px; border-radius: 14px; }
+    .bubble--me   { background: #7c3aed; color: #fff; border-bottom-right-radius: 4px; }
+    .bubble--them { background: #fff; color: #0f172a; border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; }
+    .bubble p { font-size: 14px; line-height: 1.5; margin-bottom: 4px; }
+    .bubble-time { font-size: 10px; opacity: 0.6; }
+    .chat-input-row { display: flex; gap: 10px; padding: 16px 20px; background: #fff; border-top: 1px solid #e2e8f0; }
+    .chat-input { flex: 1; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 9px; font-family: inherit; font-size: 14px; outline: none; }
+    .chat-input:focus { border-color: #7c3aed; box-shadow: 0 0 0 3px rgba(124,58,237,0.1); }
+    .btn-send { padding: 10px 20px; background: #7c3aed; color: #fff; border: none; border-radius: 9px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-send:hover { background: #6d28d9; }
+  }
+</style>

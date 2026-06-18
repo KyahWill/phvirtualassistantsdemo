@@ -1,0 +1,91 @@
+<script>
+  /**
+   * @param {Object}   props
+   * @param {string}   props.title
+   * @param {string}   props.subtitle
+   * @param {'default'|'flat'|'elevated'} props.variant
+   * @param {boolean}  props.hoverable
+   * @param {Function} props.on:click  — optional; when provided the card is clickable
+   *
+   * Body content is provided via the default slot:
+   *   <Card hoverable="true"><p>…</p></Card>
+   */
+  export default function (props) {
+    console.log(props)
+  }
+</script>
+
+<div class="c-card c-card--{{props.variant || 'default'}} {{#if props.hoverable}}c-card--hoverable{{/if}}"
+  on:click="(e) => props.onClick && props.onClick(e)">
+  {{#if props.title}}
+  <div class="c-card__header">
+    <p class="c-card__title">{{props.title}}</p>
+    {{#if props.subtitle}}<p class="c-card__subtitle">{{props.subtitle}}</p>{{/if}}
+  </div>
+  {{/if}}
+  <div class="c-card__body">
+    <CoreSlot />
+  </div>
+</div>
+
+<style>
+  @scope (.c-card) {
+    :scope {
+      background: #fff;
+      border-radius: 14px;
+      border: 1.5px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    /* Variants */
+    :scope.c-card--default {
+      border: 1.5px solid #e2e8f0;
+    }
+
+    :scope.c-card--flat {
+      border: none;
+      background: #f8faff;
+    }
+
+    :scope.c-card--elevated {
+      border: none;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Hover */
+    :scope.c-card--hoverable {
+      transition: box-shadow 0.2s, transform 0.2s;
+      cursor: pointer;
+    }
+
+    :scope.c-card--hoverable:hover {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .c-card__header {
+      padding: 20px 22px 0;
+    }
+
+    .c-card__title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 2px;
+    }
+
+    .c-card__subtitle {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .c-card__body {
+      padding: 20px 22px;
+    }
+
+    /* When header is present, reduce top padding of body */
+    .c-card__header+.c-card__body {
+      padding-top: 14px;
+    }
+  }
+</style>

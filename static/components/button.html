@@ -1,0 +1,120 @@
+<script>
+  /**
+   * @param {Object} props
+   * @param {'primary'|'secondary'|'outline'|'ghost'|'destructive'} props.variant
+   * @param {'button'|'submit'|'reset'} props.type
+   * @param {boolean} props.disabled
+   * @param {boolean} props.full  — stretch to 100% width
+   *
+   * Button label / content is provided via the default slot, e.g.
+   *   <Button variant="primary">Continue</Button>
+   * Slot content is evaluated in the parent scope, so it can be reactive.
+   */
+  export default function (props) {
+    console.log(props)
+  }
+</script>
+
+<button type="{{props.type || 'button'}}"
+  class="c-btn c-btn--{{props.variant || 'primary'}} {{#if props.full}}c-btn--full{{/if}}" :disabled="props.disabled">
+  <CoreSlot />
+</button>
+
+<style>
+  @scope (.c-btn) {
+    :scope {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.1s;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* Primary — solid blue */
+    :scope.c-btn--primary {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+
+    :scope.c-btn--primary:hover:not(:disabled) {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      transform: translateY(-1px);
+    }
+
+    :scope.c-btn--primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Secondary — solid purple (VA side) */
+    :scope.c-btn--secondary {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #7c3aed;
+    }
+
+    :scope.c-btn--secondary:hover:not(:disabled) {
+      background: #6d28d9;
+      border-color: #6d28d9;
+      transform: translateY(-1px);
+    }
+
+    /* Outline — bordered blue, transparent bg */
+    :scope.c-btn--outline {
+      background: transparent;
+      color: #2563eb;
+      border-color: #2563eb;
+    }
+
+    :scope.c-btn--outline:hover:not(:disabled) {
+      background: #eff6ff;
+    }
+
+    /* Ghost — no border, subtle hover */
+    :scope.c-btn--ghost {
+      background: transparent;
+      color: #0f172a;
+      border-color: transparent;
+    }
+
+    :scope.c-btn--ghost:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    /* Destructive — red */
+    :scope.c-btn--destructive {
+      background: #ef4444;
+      color: #fff;
+      border-color: #ef4444;
+    }
+
+    :scope.c-btn--destructive:hover:not(:disabled) {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    /* Full width */
+    :scope.c-btn--full {
+      width: 100%;
+    }
+
+    /* Disabled state */
+    :scope:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+  }
+</style>

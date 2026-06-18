@@ -1,0 +1,137 @@
+<script>
+  import { signal, on_destroy } from "core";
+
+  /**
+   * @param {Object}  props
+   * @param {boolean} props.open       — controls visibility
+   * @param {string}  props.title
+   * @param {string}  props.description
+   * @param {'sm'|'md'|'lg'} props.size
+   */
+  export default function ({ open = false, title = '', description = '', size = 'md' }) {
+    const [isOpen, setOpen] = signal(open)
+
+    // Close on backdrop click
+    const handleBackdropClick = (e) => {
+      if (e.target === e.currentTarget) setOpen(false)
+    }
+
+    // Close on Escape key
+    const handleKeydown = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', handleKeydown)
+
+    on_destroy(() => {
+      document.removeEventListener('keydown', handleKeydown)
+    })
+  }
+</script>
+
+{{#if isOpen()}}
+<div class="c-modal-backdrop" on:click="{{handleBackdropClick}}">
+  <div class="c-modal c-modal--{{size}}" role="dialog" aria-modal="true">
+    <div class="c-modal__header">
+      <div>
+        {{#if title}}<h2 class="c-modal__title">{{title}}</h2>{{/if}}
+        {{#if description}}<p class="c-modal__desc">{{description}}</p>{{/if}}
+      </div>
+      <button class="c-modal__close" on:click="{{() => setOpen(false)}}" aria-label="Close">✕</button>
+    </div>
+    <div class="c-modal__body">
+      <!-- slot -->
+    </div>
+    <div class="c-modal__footer">
+      <!-- slot: footer actions -->
+    </div>
+  </div>
+</div>
+{{/if}}
+
+<style>
+  @scope (.c-modal-backdrop) {
+    :scope {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 1000;
+      animation: c-modal-fade-in 0.15s ease;
+    }
+
+    @keyframes c-modal-fade-in {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    .c-modal {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18);
+      width: 100%;
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      animation: c-modal-slide-in 0.15s ease;
+    }
+
+    @keyframes c-modal-slide-in {
+      from { transform: translateY(12px); opacity: 0; }
+      to   { transform: translateY(0);   opacity: 1; }
+    }
+
+    .c-modal--sm { max-width: 400px; }
+    .c-modal--md { max-width: 560px; }
+    .c-modal--lg { max-width: 720px; }
+
+    .c-modal__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px 24px 0;
+    }
+
+    .c-modal__title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .c-modal__desc {
+      font-size: 14px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    .c-modal__close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .c-modal__close:hover { background: #e2e8f0; color: #0f172a; }
+
+    .c-modal__body { padding: 20px 24px; }
+
+    .c-modal__footer {
+      padding: 0 24px 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+  }
+</style>

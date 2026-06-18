@@ -1,0 +1,35 @@
+<script>
+  import { signal } from "core";
+
+  /**
+   * @param {Object} props
+   * @param {'default'|'success'|'warning'|'danger'|'info'|'purple'} props.variant
+   * @param {string}  props.label
+   */
+  export default function ({ variant = 'default', label = '' }) {
+  }
+</script>
+
+<span class="c-badge c-badge--{{variant}}">{{label}}</span>
+
+<style>
+  @scope (.c-badge) {
+    :scope {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+
+    :scope.c-badge--default  { background: #f1f5f9; color: #475569; }
+    :scope.c-badge--success  { background: #dcfce7; color: #16a34a; }
+    :scope.c-badge--warning  { background: #fef3c7; color: #d97706; }
+    :scope.c-badge--danger   { background: #fee2e2; color: #dc2626; }
+    :scope.c-badge--info     { background: #dbeafe; color: #2563eb; }
+    :scope.c-badge--purple   { background: #ede9fe; color: #7c3aed; }
+  }
+</style>
